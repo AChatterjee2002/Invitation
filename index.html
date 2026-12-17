@@ -5,190 +5,625 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shubho Shyama Puja — Editable Digital Invitation Card</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- html2canvas for exporting the card as PNG --
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-  <!-- Google Fonts: Festive English serif, Bengali script, and clean UI sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
-
   <style>
-    /* Base typography */
+    /* ============================================================
+       Reset & Base Styling (100% Self-Contained, No External CDNs)
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ui-bg: #0f172a;
+      --ui-surface: #1e293b;
+      --ui-surface-dark: #0b1120;
+      --ui-border: #334155;
+      --ui-text: #f1f5f9;
+      --ui-muted: #94a3b8;
+      --ui-accent: #f59e0b;
+      --ui-accent-hover: #fbbf24;
+      --ui-emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Nirmala UI", "Noto Sans Bengali", sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", "Noto Serif Bengali", serif;
+      --font-bengali: "Nirmala UI", "Kohinoor Bangla", "Noto Serif Bengali", "Vrinda", Georgia, serif;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--font-sans);
+      background-color: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
     }
 
-    .font-display {
-      font-family: 'Cinzel Decorative', 'Cormorant Garamond', Georgia, serif;
+    /* ============================================================
+       Top Header / Toolbar
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 12px 20px;
     }
 
-    .font-serif-elegant {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .font-bengali {
-      font-family: 'Noto Serif Bengali', serif;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    /* Theme Variables */
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ui-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--ui-surface);
+      border-color: var(--ui-border);
+      color: var(--ui-text);
+    }
+
+    .btn-secondary:hover {
+      background: #273449;
+    }
+
+    .btn-whatsapp {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-whatsapp:hover {
+      background: rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-primary {
+      background: var(--ui-accent);
+      color: #0b1120;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--ui-accent-hover);
+    }
+
+    .btn-success {
+      background: #10b981 !important;
+      color: #052e16 !important;
+      border-color: #34d399 !important;
+    }
+
+    /* ============================================================
+       Main Workspace Layout
+       ============================================================ */
+    .workspace {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* Editor Side Panel */
+    .editor-panel {
+      width: 100%;
+      max-width: 400px;
+      flex-shrink: 0;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      position: sticky;
+      top: 78px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+
+    .editor-panel.hidden {
+      display: none;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .editor-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .editor-header p {
+      font-size: 12px;
+      color: var(--ui-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--ui-accent);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .link-btn:hover {
+      color: var(--ui-accent-hover);
+    }
+
+    /* Theme Picker */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ui-muted);
+      margin-bottom: 8px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--ui-border);
+      color: #fff8eb;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+      font-family: inherit;
+    }
+
+    .theme-btn.active {
+      border-color: var(--ui-accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .theme-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+
+    /* Form Fields */
+    .form-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      background: var(--ui-surface-dark);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #f8fafc;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--ui-accent);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    .bengali-input {
+      font-family: var(--font-bengali);
+    }
+
+    /* ============================================================
+       Card Preview Section & Festive Themes
+       ============================================================ */
+    .preview-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Theme Definitions */
     .theme-crimson {
-      --card-bg-1: #5a0a1e;
+      --card-bg-1: #5e0b20;
       --card-bg-2: #2d0410;
       --card-accent: #e6b85c;
-      --card-accent-soft: #f5d896;
+      --card-accent-soft: #f7dc9b;
       --card-text: #fff8eb;
-      --card-muted: #f0dcc0;
-      --card-border: #d4a03a;
+      --card-muted: #f2dfc2;
+      --card-border: #d9a742;
       --card-glow: rgba(230, 184, 92, 0.25);
     }
 
     .theme-indigo {
-      --card-bg-1: #161b3a;
-      --card-bg-2: #0a0c1f;
-      --card-accent: #f0c96d;
-      --card-accent-soft: #ffe5a3;
+      --card-bg-1: #121528;
+      --card-bg-2: #070914;
+      --card-accent: #e8c167;
+      --card-accent-soft: #fce3a1;
       --card-text: #f7f4ec;
-      --card-muted: #d7d2e8;
-      --card-border: #d9ae4e;
-      --card-glow: rgba(240, 201, 109, 0.28);
+      --card-muted: #d8d4e8;
+      --card-border: #d4aa4d;
+      --card-glow: rgba(232, 193, 103, 0.28);
     }
 
     .theme-maroon {
-      --card-bg-1: #4a1219;
-      --card-bg-2: #26070c;
-      --card-accent: #e8c78a;
-      --card-accent-soft: #f7e3bc;
+      --card-bg-1: #4a0d1c;
+      --card-bg-2: #22050c;
+      --card-accent: #f3c969;
+      --card-accent-soft: #fae3a8;
       --card-text: #fffaf0;
-      --card-muted: #ebd8c0;
-      --card-border: #c99d55;
-      --card-glow: rgba(232, 199, 138, 0.22);
+      --card-muted: #eddcc4;
+      --card-border: #cfa048;
+      --card-glow: rgba(243, 201, 105, 0.24);
     }
 
-    /* Invitation Card Container Styling */
+    /* Live Card */
     .invitation-card {
-      background: radial-gradient(circle at 50% 20%, var(--card-bg-1) 0%, var(--card-bg-2) 100%);
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, var(--card-bg-1) 0%, var(--card-bg-2) 100%);
       color: var(--card-text);
       border: 2px solid var(--card-border);
       box-shadow:
-        0 25px 60px -15px rgba(0, 0, 0, 0.6),
+        0 26px 64px -15px rgba(0, 0, 0, 0.65),
         inset 0 0 0 6px rgba(255, 255, 255, 0.03),
         inset 0 0 0 8px var(--card-border),
-        0 0 40px var(--card-glow);
-      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
-    }
-
-    .card-gold {
-      color: var(--card-accent);
-    }
-
-    .card-gold-soft {
-      color: var(--card-accent-soft);
-    }
-
-    .card-muted {
-      color: var(--card-muted);
-    }
-
-    .card-divider {
-      background: linear-gradient(90deg, transparent 0%, var(--card-accent) 50%, transparent 100%);
+        0 0 42px var(--card-glow);
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .card-inner-frame {
-      border: 1px solid rgba(230, 184, 92, 0.35);
+      position: relative;
+      z-index: 2;
+      border: 1px solid rgba(230, 184, 92, 0.38);
+      border-radius: 12px;
+      padding: 28px 20px;
     }
 
-    /* Gentle diya flame flicker */
+    /* Corner Flourish SVGs */
+    .corner {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      color: var(--card-accent);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .corner-tl { top: 12px; left: 12px; }
+    .corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+    .corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+    .corner-br { bottom: 12px; right: 12px; transform: scale(-1, -1); }
+
+    /* Animated Diya Flame */
     @keyframes flicker {
-      0%, 100% {
-        transform: scale(1) translateY(0);
-        opacity: 0.95;
-      }
-      50% {
-        transform: scale(1.06, 1.12) translateY(-1px);
-        opacity: 1;
-      }
+      0%, 100% { transform: scale(1) translateY(0); opacity: 0.95; }
+      50% { transform: scale(1.06, 1.12) translateY(-1px); opacity: 1; }
     }
-
     .diya-flame {
-      transform-origin: center bottom;
-      animation: flicker 2.2s ease-in-out infinite;
+      transform-origin: 50% 51px;
+      animation: flicker 2.1s ease-in-out infinite;
     }
 
-    /* Smooth custom scrollbar for editor panel */
-    .editor-scroll::-webkit-scrollbar {
-      width: 6px;
+    .card-bengali {
+      font-family: var(--font-bengali);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--card-accent-soft);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
     }
-    .editor-scroll::-webkit-scrollbar-track {
-      background: transparent;
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--card-accent);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
     }
-    .editor-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 16px;
     }
-    .dark-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
+
+    .divider-line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+    }
+
+    .divider-diamond {
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--card-accent);
+      transform: rotate(45deg);
+    }
+
+    .card-subtitle {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--card-muted);
+      margin-bottom: 20px;
+      padding: 0 4px;
+    }
+
+    .details-box {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .detail-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--card-accent);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--card-text);
+      line-height: 1.35;
+    }
+
+    .detail-sep {
+      width: 72px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 auto;
+    }
+
+    .host-intro {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--card-muted);
+    }
+
+    .card-host {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--card-accent-soft);
+      margin-top: 2px;
+    }
+
+    .card-rsvp {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--card-muted);
+      margin-top: 6px;
+    }
+
+    .preview-tip {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--ui-muted);
+      text-align: center;
+      max-width: 440px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 10px);
+      background: #0f172a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 900px) {
+      .workspace {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .editor-panel {
+        position: static;
+        max-width: 470px;
+        max-height: none;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .invitation-card {
+        padding: 18px;
+      }
+      .card-inner-frame {
+        padding: 22px 14px;
+      }
+      .card-title {
+        font-size: 26px;
+      }
+      .btn {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body>
 
-  <!-- Top Navigation / Action Bar -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
-          <!-- Mini Diya Icon -->
-          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none">
+  <!-- Top Navigation & Action Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M12 2C12 2 8.5 6.2 8.5 9C8.5 10.93 10.07 12.5 12 12.5C13.93 12.5 15.5 10.93 15.5 9C15.5 6.2 12 2 12 2Z" fill="#FBBF24"/>
             <path d="M4 13.5C4 17.64 7.58 21 12 21C16.42 21 20 17.64 20 13.5H4Z" fill="#D97706"/>
             <ellipse cx="12" cy="13.5" rx="8" ry="2" fill="#F59E0B"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">Kali Puja Card Studio</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Customize, preview & share your festive invitation</p>
+          <div class="brand-title">Kali Puja Card Studio</div>
+          <div class="brand-sub">Customize, preview & download offline PNG (1080×1350)</div>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center flex-wrap gap-2">
-        <button
-          id="toggleEditorBtn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition flex items-center gap-1.5 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="actions">
+        <button id="toggleEditorBtn" type="button" class="btn btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
           </svg>
           <span id="toggleEditorLabel">Hide Editor</span>
         </button>
 
-        <button
-          id="copyTextBtn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 transition flex items-center gap-1.5 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+        <button id="copyTextBtn" type="button" class="btn btn-whatsapp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
           </svg>
-          <span>Copy WhatsApp Text</span>
+          <span id="copyTextLabel">Copy WhatsApp Text</span>
         </button>
 
-        <button
-          id="downloadBtn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+        <button id="downloadBtn" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V4"/>
           </svg>
           <span id="downloadLabel">Download PNG</span>
         </button>
@@ -197,389 +632,292 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6 items-start justify-center">
+  <main class="workspace">
 
-    <!-- Editable Side Panel -->
-    <aside
-      id="editorPanel"
-      class="w-full lg:w-[390px] shrink-0 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl lg:sticky lg:top-20 max-h-[82vh] overflow-y-auto editor-scroll dark-scroll"
-    >
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+    <!-- Editable Panel -->
+    <aside id="editorPanel" class="editor-panel">
+      <div class="editor-header">
         <div>
-          <h2 class="text-base font-semibold text-white">Customize Invitation</h2>
-          <p class="text-xs text-slate-400">All changes update live on the card</p>
+          <h2>Customize Invitation</h2>
+          <p>Live updates & instant native PNG export</p>
         </div>
-        <button
-          id="resetBtn"
-          type="button"
-          class="text-xs text-amber-400 hover:text-amber-300 font-medium underline underline-offset-2 cursor-pointer"
-        >
-          Reset
-        </button>
+        <button id="resetBtn" type="button" class="link-btn">Reset</button>
       </div>
 
       <!-- Theme Selector -->
-      <div class="mb-5">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-          Festive Theme
-        </label>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            data-theme="theme-crimson"
-            class="theme-btn px-2 py-2.5 rounded-xl border-2 border-amber-400 bg-[#5a0a1e] text-[#fff8eb] text-xs font-medium transition cursor-pointer flex flex-col items-center gap-1"
-          >
-            <span class="w-4 h-4 rounded-full bg-[#e6b85c] border border-white/40"></span>
-            Crimson
-          </button>
-          <button
-            type="button"
-            data-theme="theme-indigo"
-            class="theme-btn px-2 py-2.5 rounded-xl border-2 border-slate-700 bg-[#161b3a] text-[#f7f4ec] text-xs font-medium transition cursor-pointer flex flex-col items-center gap-1"
-          >
-            <span class="w-4 h-4 rounded-full bg-[#f0c96d] border border-white/40"></span>
-            Midnight
-          </button>
-          <button
-            type="button"
-            data-theme="theme-maroon"
-            class="theme-btn px-2 py-2.5 rounded-xl border-2 border-slate-700 bg-[#4a1219] text-[#fffaf0] text-xs font-medium transition cursor-pointer flex flex-col items-center gap-1"
-          >
-            <span class="w-4 h-4 rounded-full bg-[#e8c78a] border border-white/40"></span>
-            Maroon
-          </button>
-        </div>
+      <span class="section-label">Festive Theme</span>
+      <div class="theme-grid">
+        <button type="button" data-theme="theme-crimson" class="theme-btn active" style="background:#5E0B20;">
+          <span class="theme-swatch" style="background:#E6B85C;"></span>
+          Crimson
+        </button>
+        <button type="button" data-theme="theme-indigo" class="theme-btn" style="background:#121528;">
+          <span class="theme-swatch" style="background:#E8C167;"></span>
+          Midnight
+        </button>
+        <button type="button" data-theme="theme-maroon" class="theme-btn" style="background:#4A0D1C;">
+          <span class="theme-swatch" style="background:#F3C969;"></span>
+          Maroon
+        </button>
       </div>
 
       <!-- Editable Form Fields -->
-      <div class="space-y-3.5">
+      <div class="form-fields">
         <div>
-          <label for="inputBengaliHeader" class="block text-xs font-medium text-slate-300 mb-1">Bengali Header / Subtitle</label>
-          <input
-            id="inputBengaliHeader"
-            type="text"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 font-bengali"
-            value="শুভ দক্ষিণাকালী পূজা"
-          />
+          <label for="inputBengali" class="field-label">Bengali Blessing / Header</label>
+          <input id="inputBengali" type="text" class="input bengali-input" value="শুভ শ্যামা পূজা ও দীপাবলি" />
         </div>
 
         <div>
-          <label for="inputTitle" class="block text-xs font-medium text-slate-300 mb-1">Main Title</label>
-          <input
-            id="inputTitle"
-            type="text"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-            value="Shubho Dakshina Kali Puja"
-          />
+          <label for="inputTitle" class="field-label">English Title</label>
+          <input id="inputTitle" type="text" class="input" value="Kali Puja Invitation" />
         </div>
 
         <div>
-          <label for="inputEyebrow" class="block text-xs font-medium text-slate-300 mb-1">Invitation Line</label>
-          <input
-            id="inputEyebrow"
-            type="text"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-            value="You Are Cordially Invited to Celebrate"
-          />
+          <label for="inputSubtitle" class="field-label">Subtitle / Welcome Message</label>
+          <textarea id="inputSubtitle" class="textarea" rows="3">With the blessings of Ma Kali, we warmly invite you and your family to join us for an evening of devotion, earthen lamps, and festive togetherness.</textarea>
         </div>
 
         <div>
-          <label for="inputMessage" class="block text-xs font-medium text-slate-300 mb-1">Greeting Message</label>
-          <textarea
-            id="inputMessage"
-            rows="3"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"
-          >With the blessings of Ma Kali, we warmly invite you and your family to join us for an evening of devotion, earthen lamps, and festive togetherness.</textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="inputDate" class="block text-xs font-medium text-slate-300 mb-1">Date</label>
-            <input
-              id="inputDate"
-              type="text"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-              value="Saturday, 26th December 2026"
-            />
-          </div>
-          <div>
-            <label for="inputTime" class="block text-xs font-medium text-slate-300 mb-1">Time (Puja / Anjali / Bhog)</label>
-            <input
-              id="inputTime"
-              type="text"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-              value="Evening"
-            />
-          </div>
+          <label for="inputDate" class="field-label">Date</label>
+          <input id="inputDate" type="text" class="input" value="Thursday, October 29, 2026" />
         </div>
 
         <div>
-          <label for="inputVenue" class="block text-xs font-medium text-slate-300 mb-1">Venue / Address</label>
-          <textarea
-            id="inputVenue"
-            rows="2"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"
-          >Renukalaya, Basirhat college para, North 24 parganas</textarea>
+          <label for="inputTime" class="field-label">Time</label>
+          <input id="inputTime" type="text" class="input" value="6:30 PM onwards (Anjali at 8:00 PM)" />
         </div>
 
         <div>
-          <label for="inputHost" class="block text-xs font-medium text-slate-300 mb-1">Host Family / Club Name</label>
-          <input
-            id="inputHost"
-            type="text"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-            value="The Chatterjee Family"
-          />
+          <label for="inputVenue" class="field-label">Venue / Address</label>
+          <textarea id="inputVenue" class="textarea" rows="2">Renukalaya, Basirhat College Para, North 24 Parganas</textarea>
         </div>
 
         <div>
-          <label for="inputRsvp" class="block text-xs font-medium text-slate-300 mb-1">RSVP / Contact Number</label>
-          <input
-            id="inputRsvp"
-            type="text"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
-            value="RSVP: +91 9883599566"
-          />
+          <label for="inputBhog" class="field-label">Bhog / Dinner Details</label>
+          <input id="inputBhog" type="text" class="input" value="Prasad & Bhog from 9:00 PM onwards" />
+        </div>
+
+        <div>
+          <label for="inputHost" class="field-label">Host / Family or Club Name</label>
+          <input id="inputHost" type="text" class="input" value="The Chatterjee Family" />
+        </div>
+
+        <div>
+          <label for="inputRsvp" class="field-label">RSVP / Contact Number</label>
+          <input id="inputRsvp" type="text" class="input" value="RSVP: +91 98835 99566" />
         </div>
       </div>
     </aside>
 
-    <!-- Live Card Preview Area -->
-    <section class="flex-1 w-full flex flex-col items-center justify-center py-2">
-      <!-- Wrapper for capturing clean PNG -->
-      <div
-        id="invitationCard"
-        class="invitation-card theme-crimson relative w-full max-w-[460px] rounded-2xl p-6 sm:p-8 overflow-hidden text-center"
-      >
-        <!-- Corner Alpana / Ornate Gold SVG Flourishes -->
-        <svg class="absolute top-3 left-3 w-12 h-12 card-gold opacity-80 pointer-events-none" viewBox="0 0 64 64" fill="none">
-          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.5"/>
+    <!-- Live Invitation Preview -->
+    <section class="preview-area">
+      <div id="invitationCard" class="invitation-card theme-crimson">
+        <!-- Corner Motifs -->
+        <svg class="corner corner-tl" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.6"/>
           <circle cx="14" cy="14" r="3" fill="currentColor"/>
-          <path d="M22 6C22 14 14 22 6 22" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+        </svg>
+        <svg class="corner corner-tr" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="14" cy="14" r="3" fill="currentColor"/>
+        </svg>
+        <svg class="corner corner-bl" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="14" cy="14" r="3" fill="currentColor"/>
+        </svg>
+        <svg class="corner corner-br" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="14" cy="14" r="3" fill="currentColor"/>
         </svg>
 
-        <svg class="absolute top-3 right-3 w-12 h-12 card-gold opacity-80 pointer-events-none -scale-x-100" viewBox="0 0 64 64" fill="none">
-          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.5"/>
-          <circle cx="14" cy="14" r="3" fill="currentColor"/>
-          <path d="M22 6C22 14 14 22 6 22" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
-        </svg>
+        <div class="card-inner-frame">
+          <!-- Glowing Diya Emblem -->
+          <svg width="76" height="76" viewBox="0 0 100 100" fill="none" style="margin: 0 auto 8px; display: block;" aria-hidden="true">
+            <circle cx="50" cy="50" r="38" stroke="var(--card-accent)" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="3 4"/>
+            <path d="M50 28C43 40 43 52 50 62C57 52 57 40 50 28Z" fill="var(--card-accent)" fill-opacity="0.2"/>
+            <path d="M50 62C38 56 29 48 25 36C36 39 45 47 50 62Z" fill="var(--card-accent)" fill-opacity="0.16"/>
+            <path d="M50 62C62 56 71 48 75 36C64 39 55 47 50 62Z" fill="var(--card-accent)" fill-opacity="0.16"/>
+            <g class="diya-flame">
+              <path d="M50 20C50 20 40 33 40 41.5C40 47 44.5 51.2 50 51.2C55.5 51.2 60 47 60 41.5C60 33 50 20 50 20Z" fill="#FBBF24"/>
+              <path d="M50 30C50 30 45 37.5 45 42C45 45.2 47.2 47.5 50 47.5C52.8 47.5 55 45.2 55 42C55 37.5 50 30 50 30Z" fill="#FEF3C7"/>
+            </g>
+            <path d="M24 54C24 68.5 35.6 78 50 78C64.4 78 76 68.5 76 54H24Z" fill="#D4A03A"/>
+            <ellipse cx="50" cy="54" rx="26" ry="5.5" fill="#F5D896"/>
+          </svg>
 
-        <svg class="absolute bottom-3 left-3 w-12 h-12 card-gold opacity-80 pointer-events-none -scale-y-100" viewBox="0 0 64 64" fill="none">
-          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.5"/>
-          <circle cx="14" cy="14" r="3" fill="currentColor"/>
-          <path d="M22 6C22 14 14 22 6 22" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
-        </svg>
+          <p id="cardBengali" class="card-bengali">শুভ শ্যামা পূজা ও দীপাবলি</p>
+          <h1 id="cardTitle" class="card-title">Kali Puja Invitation</h1>
 
-        <svg class="absolute bottom-3 right-3 w-12 h-12 card-gold opacity-80 pointer-events-none -scale-x-100 -scale-y-100" viewBox="0 0 64 64" fill="none">
-          <path d="M4 4H40C24 4 12 16 12 32V4" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M4 4V40C4 24 16 12 32 12H4" stroke="currentColor" stroke-width="1.5"/>
-          <circle cx="14" cy="14" r="3" fill="currentColor"/>
-          <path d="M22 6C22 14 14 22 6 22" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
-        </svg>
-
-        <!-- Inner Ornate Frame -->
-        <div class="card-inner-frame rounded-xl px-4 sm:px-6 py-7 relative z-10">
-
-          <!-- Top Lotus & Diya Festive Emblem -->
-          <div class="flex flex-col items-center justify-center mb-3">
-            <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-              <!-- Outer halo -->
-              <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 4" class="card-gold"/>
-              <!-- Lotus petals behind diya -->
-              <path d="M50 28C43 40 43 52 50 62C57 52 57 40 50 28Z" fill="currentColor" fill-opacity="0.18" class="card-gold"/>
-              <path d="M50 62C38 56 29 48 25 36C36 39 45 47 50 62Z" fill="currentColor" fill-opacity="0.16" class="card-gold"/>
-              <path d="M50 62C62 56 71 48 75 36C64 39 55 47 50 62Z" fill="currentColor" fill-opacity="0.16" class="card-gold"/>
-              <!-- Animated Flame -->
-              <g class="diya-flame">
-                <path d="M50 22C50 22 41 34 41 42C41 47.2 45 51.2 50 51.2C55 51.2 59 47.2 59 42C59 34 50 22 50 22Z" fill="#FBBF24"/>
-                <path d="M50 31C50 31 45.5 37.8 45.5 42.3C45.5 45.2 47.5 47.5 50 47.5C52.5 47.5 54.5 45.2 54.5 42.3C54.5 37.8 50 31 50 31Z" fill="#FEF3C7"/>
-              </g>
-              <!-- Diya Lamp Bowl -->
-              <path d="M24 54C24 68.5 35.6 78 50 78C64.4 78 76 68.5 76 54H24Z" fill="#D4A03A"/>
-              <path d="M28 54C28 65 37.8 73 50 73C62.2 73 72 65 72 54H28Z" fill="#8C5818" fill-opacity="0.35"/>
-              <ellipse cx="50" cy="54" rx="26" ry="5.5" fill="#F5D896"/>
-            </svg>
+          <div class="divider">
+            <span class="divider-line"></span>
+            <span class="divider-diamond"></span>
+            <span class="divider-line"></span>
           </div>
 
-          <!-- Bengali Header -->
-          <p
-            id="cardBengaliHeader"
-            class="font-bengali text-lg sm:text-xl font-semibold tracking-wide card-gold-soft mb-1"
-          >
-            শুভ দক্ষিণাকালী পূজা
-          </p>
-
-          <!-- Eyebrow -->
-          <p
-            id="cardEyebrow"
-            class="font-serif-elegant italic text-sm sm:text-base card-muted mb-2"
-          >
-            You Are Cordially Invited to Celebrate
-          </p>
-
-          <!-- Main Title -->
-          <h2
-            id="cardTitle"
-            class="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-wide card-gold mb-4"
-          >
-            Shubho Dakshina Kali Puja
-          </h2>
-
-          <!-- Decorative Divider -->
-          <div class="flex items-center justify-center gap-3 mb-5">
-            <span class="h-[1px] w-14 card-divider"></span>
-            <span class="w-2 h-2 rotate-45 border border-current card-gold"></span>
-            <span class="h-[1px] w-14 card-divider"></span>
-          </div>
-
-          <!-- Greeting Message -->
-          <p
-            id="cardMessage"
-            class="font-serif-elegant text-base sm:text-lg leading-relaxed card-muted mb-6 px-1"
-          >
+          <p id="cardSubtitle" class="card-subtitle">
             With the blessings of Ma Kali, we warmly invite you and your family to join us for an evening of devotion, earthen lamps, and festive togetherness.
           </p>
 
-          <!-- Event Details Box -->
-          <div class="space-y-3.5 py-4 px-4 rounded-xl bg-black/20 border border-white/10 mb-6">
+          <div class="details-box">
             <div>
-              <span class="block text-[10px] uppercase tracking-[0.2em] card-gold font-semibold mb-0.5">Date</span>
-              <span id="cardDate" class="font-serif-elegant text-lg font-semibold">Saturday, 26th December 2026</span>
+              <span class="detail-label">Date</span>
+              <span id="cardDate" class="detail-value">Thursday, October 29, 2026</span>
             </div>
-
-            <div class="h-[1px] w-20 mx-auto bg-white/15"></div>
-
+            <div class="detail-sep"></div>
             <div>
-              <span class="block text-[10px] uppercase tracking-[0.2em] card-gold font-semibold mb-0.5">Time</span>
-              <span id="cardTime" class="font-serif-elegant text-base sm:text-lg">Puja 7:30 PM • Bhog 9:30 PM</span>
+              <span class="detail-label">Time</span>
+              <span id="cardTime" class="detail-value">6:30 PM onwards (Anjali at 8:00 PM)</span>
             </div>
-
-            <div class="h-[1px] w-20 mx-auto bg-white/15"></div>
-
+            <div class="detail-sep"></div>
             <div>
-              <span class="block text-[10px] uppercase tracking-[0.2em] card-gold font-semibold mb-0.5">Venue</span>
-              <span id="cardVenue" class="font-serif-elegant text-base sm:text-lg leading-snug block">
-                Renukalaya, Basirhat college para, North 24 parganas
-              </span>
+              <span class="detail-label">Venue</span>
+              <span id="cardVenue" class="detail-value">Renukalaya, Basirhat College Para, North 24 Parganas</span>
+            </div>
+            <div class="detail-sep"></div>
+            <div>
+              <span class="detail-label">Bhog / Dinner</span>
+              <span id="cardBhog" class="detail-value">Prasad &amp; Bhog from 9:00 PM onwards</span>
             </div>
           </div>
 
-          <!-- Host & RSVP Footer -->
-          <div class="pt-1">
-            <p class="font-serif-elegant italic text-sm card-muted">Warmly,</p>
-            <p id="cardHost" class="font-serif-elegant text-xl font-bold card-gold-soft mt-0.5">
-              The Chatterjee Family
-            </p>
-            <p id="cardRsvp" class="text-xs tracking-wider uppercase card-muted mt-2 opacity-90">
-              RSVP: +91 9883599566
-            </p>
-          </div>
+          <p class="host-intro">Warmly,</p>
+          <p id="cardHost" class="card-host">The Chatterjee Family</p>
+          <p id="cardRsvp" class="card-rsvp">RSVP: +91 98835 99566</p>
         </div>
       </div>
 
-      <p class="text-xs text-slate-500 mt-4 text-center max-w-md">
-        Tip: Click <strong class="text-slate-300">Download PNG</strong> to save the card for WhatsApp status or family groups, or <strong class="text-slate-300">Copy WhatsApp Text</strong> for a quick message.
+      <p class="preview-tip">
+        Downloads a crisp <strong>1080 × 1350 px</strong> PNG rendered natively with HTML5 Canvas — no external libraries required.
       </p>
     </section>
   </main>
 
-  <!-- Toast Notification Message Box (No alert()) -->
-  <div
-    id="toast"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-200 text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2"
-  >
-    <span id="toastText">Copied!</span>
-  </div>
+  <!-- Toast Message Box -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      // Default values for Reset
-      const defaults = {
-        bengaliHeader: 'শুভ শ্যামা পূজা ও দীপাবলি',
-        title: 'Shubho Shyama Puja',
-        eyebrow: 'You Are Cordially Invited to Celebrate',
-        message:
-          'With the blessings of Ma Kali, we warmly invite you and your family to join us for an evening of devotion, earthen lamps, and festive togetherness.',
-        date: 'Saturday, 8 Nov 2026',
-        time: 'Puja 7:30 PM • Bhog 9:30 PM',
-        venue: '14/A Mukherjee Para Lane, North Dumdum, Kolkata',
+      // Theme color palettes shared by live preview & native canvas renderer
+      const THEMES = {
+        'theme-crimson': {
+          bg1: '#5E0B20',
+          bg2: '#2D0410',
+          accent: '#E6B85C',
+          accentSoft: '#F7DC9B',
+          text: '#FFF8EB',
+          muted: '#F2DFC2',
+          border: '#D9A742'
+        },
+        'theme-indigo': {
+          bg1: '#121528',
+          bg2: '#070914',
+          accent: '#E8C167',
+          accentSoft: '#FCE3A1',
+          text: '#F7F4EC',
+          muted: '#D8D4E8',
+          border: '#D4AA4D'
+        },
+        'theme-maroon': {
+          bg1: '#4A0D1C',
+          bg2: '#22050C',
+          accent: '#F3C969',
+          accentSoft: '#FAE3A8',
+          text: '#FFFAF0',
+          muted: '#EDDCC4',
+          border: '#CFA048'
+        }
+      };
+
+      const DEFAULTS = {
+        bengali: 'শুভ শ্যামা পূজা ও দীপাবলি',
+        title: 'Kali Puja Invitation',
+        subtitle: 'With the blessings of Ma Kali, we warmly invite you and your family to join us for an evening of devotion, earthen lamps, and festive togetherness.',
+        date: 'Thursday, October 29, 2026',
+        time: '6:30 PM onwards (Anjali at 8:00 PM)',
+        venue: 'Renukalaya, Basirhat College Para, North 24 Parganas',
+        bhog: 'Prasad & Bhog from 9:00 PM onwards',
         host: 'The Chatterjee Family',
-        rsvp: 'RSVP: +91 98300 12345',
+        rsvp: 'RSVP: +91 98835 99566',
         theme: 'theme-crimson'
       };
 
-      // Map inputs to card elements
-      const bindings = [
-        { input: 'inputBengaliHeader', target: 'cardBengaliHeader', key: 'bengaliHeader' },
+      const BINDINGS = [
+        { input: 'inputBengali', target: 'cardBengali', key: 'bengali' },
         { input: 'inputTitle', target: 'cardTitle', key: 'title' },
-        { input: 'inputEyebrow', target: 'cardEyebrow', key: 'eyebrow' },
-        { input: 'inputMessage', target: 'cardMessage', key: 'message' },
+        { input: 'inputSubtitle', target: 'cardSubtitle', key: 'subtitle' },
         { input: 'inputDate', target: 'cardDate', key: 'date' },
         { input: 'inputTime', target: 'cardTime', key: 'time' },
         { input: 'inputVenue', target: 'cardVenue', key: 'venue' },
+        { input: 'inputBhog', target: 'cardBhog', key: 'bhog' },
         { input: 'inputHost', target: 'cardHost', key: 'host' },
         { input: 'inputRsvp', target: 'cardRsvp', key: 'rsvp' }
       ];
+
+      let activeTheme = DEFAULTS.theme;
 
       const cardEl = document.getElementById('invitationCard');
       const editorPanel = document.getElementById('editorPanel');
       const toggleEditorBtn = document.getElementById('toggleEditorBtn');
       const toggleEditorLabel = document.getElementById('toggleEditorLabel');
-      const themeBtns = document.querySelectorAll('.theme-btn');
       const resetBtn = document.getElementById('resetBtn');
       const copyTextBtn = document.getElementById('copyTextBtn');
+      const copyTextLabel = document.getElementById('copyTextLabel');
       const downloadBtn = document.getElementById('downloadBtn');
       const downloadLabel = document.getElementById('downloadLabel');
-      const toast = document.getElementById('toast');
-      const toastText = document.getElementById('toastText');
+      const themeBtns = document.querySelectorAll('.theme-btn');
+      const toastEl = document.getElementById('toast');
 
       let toastTimer = null;
 
-      function showToast(msg) {
-        toastText.textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toast.classList.remove('opacity-100', 'translate-y-0');
-          toast.classList.add('opacity-0', 'translate-y-2');
-        }, 2600);
+          toastEl.classList.remove('show');
+        }, 2500);
+      }
+
+      function getFieldValues() {
+        return {
+          bengali: document.getElementById('inputBengali').value.trim(),
+          title: document.getElementById('inputTitle').value.trim(),
+          subtitle: document.getElementById('inputSubtitle').value.trim(),
+          date: document.getElementById('inputDate').value.trim(),
+          time: document.getElementById('inputTime').value.trim(),
+          venue: document.getElementById('inputVenue').value.trim(),
+          bhog: document.getElementById('inputBhog').value.trim(),
+          host: document.getElementById('inputHost').value.trim(),
+          rsvp: document.getElementById('inputRsvp').value.trim()
+        };
       }
 
       // Live text syncing
-      bindings.forEach(({ input, target }) => {
+      BINDINGS.forEach(({ input, target }) => {
         const inputEl = document.getElementById(input);
         const targetEl = document.getElementById(target);
-        if (!inputEl || !targetEl) return;
-
         inputEl.addEventListener('input', () => {
           targetEl.textContent = inputEl.value;
         });
       });
 
       // Theme switching
-      function applyTheme(themeClass) {
+      function applyTheme(themeKey) {
+        activeTheme = themeKey;
         cardEl.classList.remove('theme-crimson', 'theme-indigo', 'theme-maroon');
-        cardEl.classList.add(themeClass);
-
+        cardEl.classList.add(themeKey);
         themeBtns.forEach((btn) => {
-          if (btn.dataset.theme === themeClass) {
-            btn.classList.remove('border-slate-700');
-            btn.classList.add('border-amber-400');
-          } else {
-            btn.classList.remove('border-amber-400');
-            btn.classList.add('border-slate-700');
-          }
+          btn.classList.toggle('active', btn.dataset.theme === themeKey);
         });
       }
 
       themeBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          applyTheme(btn.dataset.theme);
-        });
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
       });
 
       // Toggle Editor Panel
@@ -592,82 +930,461 @@
 
       // Reset to defaults
       resetBtn.addEventListener('click', () => {
-        bindings.forEach(({ input, target, key }) => {
-          document.getElementById(input).value = defaults[key];
-          document.getElementById(target).textContent = defaults[key];
+        BINDINGS.forEach(({ input, target, key }) => {
+          document.getElementById(input).value = DEFAULTS[key];
+          document.getElementById(target).textContent = DEFAULTS[key];
         });
-        applyTheme(defaults.theme);
+        applyTheme(DEFAULTS.theme);
         showToast('Invitation reset to default');
       });
 
-      // Copy formatted WhatsApp text (using fallback execCommand for iframe compatibility)
+      // Copy WhatsApp Text
       copyTextBtn.addEventListener('click', () => {
+        const v = getFieldValues();
         const text = [
-          `🪔 *${document.getElementById('cardBengaliHeader').textContent.trim()}*`,
-          `*${document.getElementById('cardTitle').textContent.trim()}*`,
+          v.bengali ? `🪔 *${v.bengali}*` : '',
+          v.title ? `*${v.title}*` : '',
           '',
-          document.getElementById('cardEyebrow').textContent.trim(),
-          document.getElementById('cardMessage').textContent.trim(),
+          v.subtitle,
           '',
-          `📅 *Date:* ${document.getElementById('cardDate').textContent.trim()}`,
-          `⏰ *Time:* ${document.getElementById('cardTime').textContent.trim()}`,
-          `📍 *Venue:* ${document.getElementById('cardVenue').textContent.trim()}`,
+          v.date ? `📅 *Date:* ${v.date}` : '',
+          v.time ? `⏰ *Time:* ${v.time}` : '',
+          v.venue ? `📍 *Venue:* ${v.venue}` : '',
+          v.bhog ? `🍽️ *Bhog / Dinner:* ${v.bhog}` : '',
           '',
-          `Warmly,`,
-          `*${document.getElementById('cardHost').textContent.trim()}*`,
-          document.getElementById('cardRsvp').textContent.trim()
-        ].join('\n');
+          'Warmly,',
+          v.host ? `*${v.host}*` : '',
+          v.rsvp
+        ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n').trim();
 
-        const tempArea = document.createElement('textarea');
-        tempArea.value = text;
-        tempArea.style.position = 'fixed';
-        tempArea.style.opacity = '0';
-        document.body.appendChild(tempArea);
-        tempArea.focus();
-        tempArea.select();
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
 
         try {
           const ok = document.execCommand('copy');
-          showToast(ok ? 'WhatsApp invitation text copied!' : 'Could not copy text');
+          if (ok) {
+            copyTextLabel.textContent = 'Copied!';
+            copyTextBtn.classList.add('btn-success');
+            showToast('WhatsApp text copied!');
+            setTimeout(() => {
+              copyTextLabel.textContent = 'Copy WhatsApp Text';
+              copyTextBtn.classList.remove('btn-success');
+            }, 2000);
+          } else {
+            showToast('Could not copy text.');
+          }
         } catch (err) {
           showToast('Copy failed. Please copy manually.');
         } finally {
-          document.body.removeChild(tempArea);
+          document.body.removeChild(temp);
         }
       });
 
-      // Download card as high-res PNG using html2canvas
-      downloadBtn.addEventListener('click', async () => {
-        if (typeof html2canvas === 'undefined') {
-          showToast('Image exporter is still loading. Please try again.');
-          return;
+      // ============================================================
+      // 100% Native HTML5 <canvas> PNG Exporter (1080 × 1350 px)
+      // ============================================================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawCornerMotif(ctx, x, y, sx, sy, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 3;
+
+        // Ornate bracket lines
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(84, 0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 84);
+        ctx.stroke();
+
+        // Curved inner flourish
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16, 64);
+        ctx.quadraticCurveTo(16, 16, 64, 16);
+        ctx.stroke();
+
+        // Diamond jewel at corner
+        ctx.save();
+        ctx.translate(22, 22);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-6, -6, 12, 12);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawGlowingDiya(ctx, cx, cy, accent) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Soft warm aura behind flame
+        const aura = ctx.createRadialGradient(0, -28, 6, 0, -28, 95);
+        aura.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+        aura.addColorStop(0.55, 'rgba(245, 158, 11, 0.14)');
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -28, 95, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer halo ring
+        ctx.save();
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 9]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 74, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle lotus petals
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(0, -46);
+        ctx.quadraticCurveTo(-18, -14, 0, 18);
+        ctx.quadraticCurveTo(18, -14, 0, -46);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 18);
+        ctx.quadraticCurveTo(-34, 8, -48, -24);
+        ctx.quadraticCurveTo(-20, -14, 0, 18);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 18);
+        ctx.quadraticCurveTo(34, 8, 48, -24);
+        ctx.quadraticCurveTo(20, -14, 0, 18);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Outer Flame
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath();
+        ctx.moveTo(0, -56);
+        ctx.bezierCurveTo(-22, -26, -24, 0, 0, 4);
+        ctx.bezierCurveTo(24, 0, 22, -26, 0, -56);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner Flame
+        ctx.fillStyle = '#FEF3C7';
+        ctx.beginPath();
+        ctx.moveTo(0, -34);
+        ctx.bezierCurveTo(-11, -16, -12, -2, 0, 1);
+        ctx.bezierCurveTo(12, -2, 11, -16, 0, -34);
+        ctx.closePath();
+        ctx.fill();
+
+        // Diya Bowl
+        ctx.fillStyle = '#D4A03A';
+        ctx.beginPath();
+        ctx.moveTo(-54, 12);
+        ctx.bezierCurveTo(-54, 48, -28, 60, 0, 60);
+        ctx.bezierCurveTo(28, 60, 54, 48, 54, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bowl Rim
+        ctx.fillStyle = '#F5D896';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 54, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#8C5818';
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 46, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Wraps text into lines that fit within maxWidth
+      function wrapText(ctx, text, maxWidth) {
+        if (!text) return [];
+        const paragraphs = text.split('\n');
+        const lines = [];
+
+        paragraphs.forEach((paragraph) => {
+          const words = paragraph.trim().split(/\s+/).filter(Boolean);
+          if (words.length === 0) return;
+
+          let currentLine = words[0];
+          for (let i = 1; i < words.length; i++) {
+            const testLine = currentLine + ' ' + words[i];
+            if (ctx.measureText(testLine).width <= maxWidth) {
+              currentLine = testLine;
+            } else {
+              lines.push(currentLine);
+              currentLine = words[i];
+            }
+          }
+          lines.push(currentLine);
+        });
+
+        return lines;
+      }
+
+      function renderCardToCanvas() {
+        const W = 1080;
+        const H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const palette = THEMES[activeTheme] || THEMES['theme-crimson'];
+        const v = getFieldValues();
+
+        // 1. Rich Radial Gradient Background
+        const bgGrad = ctx.createRadialGradient(W / 2, H * 0.22, 60, W / 2, H / 2, H * 0.78);
+        bgGrad.addColorStop(0, palette.bg1);
+        bgGrad.addColorStop(1, palette.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Subtle Gold Double Borders
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 6;
+        drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 24);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = palette.accent;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 2.5;
+        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 16);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Decorative Corner Motifs
+        drawCornerMotif(ctx, 74, 74, 1, 1, palette.accent);
+        drawCornerMotif(ctx, W - 74, 74, -1, 1, palette.accent);
+        drawCornerMotif(ctx, 74, H - 74, 1, -1, palette.accent);
+        drawCornerMotif(ctx, W - 74, H - 74, -1, -1, palette.accent);
+
+        // 4. Stylized Glowing Diya Lamp
+        drawGlowingDiya(ctx, W / 2, 200, palette.accent);
+
+        // Helper for centered text
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        let y = 300;
+
+        // 5. Bengali Blessing / Header
+        if (v.bengali) {
+          ctx.fillStyle = palette.accentSoft;
+          ctx.font = '700 44px "Nirmala UI", "Kohinoor Bangla", "Noto Serif Bengali", Georgia, sans-serif';
+          const bnLines = wrapText(ctx, v.bengali, W - 180);
+          bnLines.forEach((line) => {
+            ctx.fillText(line, W / 2, y);
+            y += 58;
+          });
+          y += 10;
         }
 
-        const originalLabel = downloadLabel.textContent;
-        downloadLabel.textContent = 'Exporting...';
-        downloadBtn.disabled = true;
+        // 6. English Title
+        if (v.title) {
+          ctx.fillStyle = palette.accent;
+          ctx.font = '700 62px Georgia, "Times New Roman", "Palatino Linotype", serif';
+          const titleLines = wrapText(ctx, v.title, W - 180);
+          titleLines.forEach((line) => {
+            ctx.fillText(line, W / 2, y);
+            y += 74;
+          });
+          y += 8;
+        }
 
-        try {
-          const canvas = await html2canvas(cardEl, {
-            scale: 3,
-            useCORS: true,
-            backgroundColor: null
+        // 7. Decorative Divider with Diamond
+        ctx.strokeStyle = palette.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 140, y + 10);
+        ctx.lineTo(W / 2 - 22, y + 10);
+        ctx.moveTo(W / 2 + 22, y + 10);
+        ctx.lineTo(W / 2 + 140, y + 10);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(W / 2, y + 10);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeRect(-7, -7, 14, 14);
+        ctx.restore();
+        y += 42;
+
+        // 8. Subtitle / Welcome Message
+        if (v.subtitle) {
+          ctx.fillStyle = palette.muted;
+          ctx.font = '500 30px Georgia, "Times New Roman", "Nirmala UI", serif';
+          const subLines = wrapText(ctx, v.subtitle, W - 200).slice(0, 4);
+          subLines.forEach((line) => {
+            ctx.fillText(line, W / 2, y);
+            y += 44;
+          });
+          y += 22;
+        }
+
+        // 9. Details Box (Date, Time, Venue, Bhog)
+        const details = [
+          { label: 'DATE', value: v.date },
+          { label: 'TIME', value: v.time },
+          { label: 'VENUE', value: v.venue },
+          { label: 'BHOG / DINNER', value: v.bhog }
+        ].filter((item) => item.value);
+
+        if (details.length > 0) {
+          const boxX = 110;
+          const boxW = W - 220;
+          const maxValW = boxW - 70;
+
+          // Pre-measure height so box fits cleanly
+          ctx.font = '600 32px Georgia, "Times New Roman", "Nirmala UI", serif';
+          const measured = details.map((d) => {
+            const lines = wrapText(ctx, d.value, maxValW).slice(0, 2);
+            return { label: d.label, lines };
           });
 
+          let contentH = 28;
+          measured.forEach((m, i) => {
+            contentH += 24 + m.lines.length * 42;
+            if (i < measured.length - 1) contentH += 30;
+          });
+          contentH += 26;
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          drawRoundedRect(ctx, boxX, y, boxW, contentH, 20);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          let dy = y + 28;
+          measured.forEach((m, i) => {
+            ctx.fillStyle = palette.accent;
+            ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            ctx.fillText(m.label, W / 2, dy);
+            dy += 28;
+
+            ctx.fillStyle = palette.text;
+            ctx.font = '600 31px Georgia, "Times New Roman", "Nirmala UI", serif';
+            m.lines.forEach((line) => {
+              ctx.fillText(line, W / 2, dy);
+              dy += 40;
+            });
+
+            if (i < measured.length - 1) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(W / 2 - 90, dy + 10);
+              ctx.lineTo(W / 2 + 90, dy + 10);
+              ctx.stroke();
+              dy += 28;
+            }
+          });
+
+          y += contentH + 34;
+        }
+
+        // 10. Host & RSVP Footer
+        const footerY = Math.min(y, H - 205);
+        ctx.fillStyle = palette.muted;
+        ctx.font = 'italic 26px Georgia, "Times New Roman", serif';
+        ctx.fillText('Warmly,', W / 2, footerY);
+
+        if (v.host) {
+          ctx.fillStyle = palette.accentSoft;
+          ctx.font = '700 40px Georgia, "Times New Roman", "Nirmala UI", serif';
+          ctx.fillText(v.host, W / 2, footerY + 38);
+        }
+
+        if (v.rsvp) {
+          ctx.fillStyle = palette.muted;
+          ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(v.rsvp.toUpperCase(), W / 2, footerY + 92);
+        }
+
+        return canvas;
+      }
+
+      function triggerDownload(canvas) {
+        const filename = 'kali-puja-invitation.png';
+
+        const finishSuccess = () => {
+          downloadLabel.textContent = 'Downloaded!';
+          downloadBtn.classList.add('btn-success');
+          showToast('PNG downloaded (1080×1350)!');
+          setTimeout(() => {
+            downloadLabel.textContent = 'Download PNG';
+            downloadBtn.classList.remove('btn-success');
+          }, 2200);
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              const link = document.createElement('a');
+              link.download = filename;
+              link.href = canvas.toDataURL('image/png');
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              finishSuccess();
+              return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            finishSuccess();
+          }, 'image/png');
+        } else {
           const link = document.createElement('a');
-          const safeTitle = (document.getElementById('cardTitle').textContent || 'kali-puja-card')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
-          link.download = `${safeTitle || 'kali-puja-invitation'}.png`;
+          link.download = filename;
           link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
           link.click();
-          showToast('PNG invitation downloaded!');
-        } catch (error) {
-          showToast('Unable to export PNG. Please try again.');
-        } finally {
-          downloadLabel.textContent = originalLabel;
-          downloadBtn.disabled = false;
+          document.body.removeChild(link);
+          finishSuccess();
+        }
+      }
+
+      downloadBtn.addEventListener('click', () => {
+        try {
+          const canvas = renderCardToCanvas();
+          triggerDownload(canvas);
+        } catch (err) {
+          showToast('Could not generate PNG. Please try again.');
         }
       });
     })();
